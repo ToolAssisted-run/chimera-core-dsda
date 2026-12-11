@@ -243,7 +243,14 @@ static struct
 	int automap_bigstate;
 } g;
 
-static uint32_t g_video[DSDA_VIDEO_MAX_W * DSDA_VIDEO_MAX_H];
+/* The picture handed out is in no savestate. Chimera's Turbo seek runs
+ * frames without converting it and stores states on the way, and a state
+ * stored there must be the same bytes as one stored after the same frames
+ * drawn. Every frame drawn writes the whole picture again and nothing
+ * reads it back, so it is only output. (The drawing switch,
+ * chimera_render_enabled, is in no state either; the engine draws its
+ * screen every frame whatever it says.) */
+ECL_INVISIBLE static uint32_t g_video[DSDA_VIDEO_MAX_W * DSDA_VIDEO_MAX_H];
 #define AUDIO_MAX 4096
 static int16_t g_audio[AUDIO_MAX * 2];
 static int g_audio_n;

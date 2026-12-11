@@ -69,7 +69,8 @@
 #                chimera-run --project plays an imported demo's project (Phase
 #                2's DEMO1, pinned to the package; its firmware given, as the
 #                tool takes it) to the harness's Game State, and the same with
-#                --rerecord
+#                --rerecord; and chimera-run --check-turbo-states: states
+#                stored there drawn and not drawn are the same bytes
 #   iwads        (with -i) each IWAD in the folder whose SHA1 the declaration
 #                pins: its own demos - Doom's, Doom II's, Final Doom's, Chex
 #                Quest's, Heretic's and Hexen's - imported; Heretic and Hexen
@@ -557,6 +558,15 @@ if [ -n "$chimera_run" ]; then
 		pass "engine: chimera-run --project plays Freedoom's DEMO1 ($n tics), imported and pinned to the package, to the harness's Game State, the same with --rerecord"
 	else
 		fail "engine: chimera-run --project"; tail -3 "$ed/engine.out"
+	fi
+	# a Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same frames
+	# drawn (Chimera's check; the picture handed out is in no state)
+	if ( cd "$ed" && "$chimera_run" --project "$ed/p.chimeraProject" "$work/package/dsda.chimeraCore" --files "$work/files" --firmware "freedoom2.wad=$fd2" \
+		--check-turbo-states 300,600,900 ) > "$ed/turbo.out" 2>&1; then
+		pass "engine: states stored at tics 300, 600 and 900 of DEMO1's project are the same bytes drawn or not (chimera-run --check-turbo-states)"
+	else
+		fail "engine: turbo states: $(grep -m1 '^turbo-states frame .*differs' "$ed/turbo.out") $(grep -m1 '^turbo-states  ' "$ed/turbo.out")"
 	fi
 	# the tool as Chimera's Tools menu runs it, in Chimera's sandbox
 	# (chimera-run --run-tool): the project it writes is the native tool's,

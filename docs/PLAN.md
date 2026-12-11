@@ -161,3 +161,18 @@ tool maps to the mounts whatever their case. The export leg now checks that the 
 project byte for byte (Freedoom's DEMO1, a dsda recording, Hexen's DEMO3 with -i), that a refused demo writes
 nothing, and, with -c, that the tool in Chimera's own sandbox (chimera-run --run-tool) writes the native tool's
 project pinned to the package.
+
+## A state stored in a Turbo seek is the one stored drawn (2026-12-11)
+
+Chimera's Turbo seek runs frames without drawing them (`SetRenderingEnabled(0)`) and stores states on the way, and
+TAStudio's state history check compares those states with states stored on the same frames played normally. Here
+they were not the same bytes: the picture handed out (`g_video`) was in memory a state holds, and a frame not drawn
+skips converting the engine's screen into it, so a state stored in a Turbo seek held the last picture drawn before
+it. Every frame drawn writes the whole picture again and nothing reads it back, so it is now in no state
+(`ECL_INVISIBLE`). The drawing switch already was, and the engine draws its own screen every frame as before. A state
+of Freedoom 2's DEMO1 at tic 900, every frame drawn, went from 4,954,989 to 4,692,845 bytes.
+
+The owner decided that every core's test script runs Chimera's check for this (user-decided, 2026-12-10). The
+gate's engine leg (with -c) now runs `chimera-run --check-turbo-states 300,600,900` on DEMO1's project: the states
+stored at those tics drawn and not drawn must be the same bytes (about 7 seconds for its 4 runs). Before the change
+it named `g_video`.
